@@ -1,48 +1,30 @@
-# .github/workflows/deploy.yml
-# This file tells GitHub Actions what to do automatically when you push code
+name: Deploy to Render
 
-name: CI/CD Pipeline
-
-# TRIGGER: Run this pipeline whenever code is pushed to the main branch
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
-# JOBS: The list of tasks to run
 jobs:
-  # ── JOB 1: Test the code (Continuous Integration) ──────────────
-  test:
-    name: Run Tests
-    runs-on: ubuntu-latest # GitHub gives us a free Linux machine to run this on
+  deploy:
+    runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download our code onto the GitHub machine
       - name: Checkout code
         uses: actions/checkout@v3
 
-      # Step 2: Install Node.js on that machine
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: "18"
 
-      # Step 3: Install our project dependencies (like npm install)
       - name: Install dependencies
         run: npm install
 
-      # Step 4: Run our tests
       - name: Run tests
-        run: npm test
+        run: npm test --if-present
 
-  # ── JOB 2: Deploy to Render (Continuous Deployment) ────────────
-  deploy:
-    name: Deploy to Render
-    runs-on: ubuntu-latest
-    needs: test # Only runs if the test job above PASSED
-
-    steps:
-      # This calls Render's API to trigger a new deployment
       - name: Trigger Render deployment
         run: |
-          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
